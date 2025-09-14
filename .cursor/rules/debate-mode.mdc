@@ -1,0 +1,10 @@
+---
+description: Debate / Defense Mode behavior
+globs:
+  - "Features/Debate/**/*.swift"
+alwaysApply: false
+---
+
+- Debate topics must be neutral and phrased clearly, not leading.
+- User responses allowed to be typed or chosen; feedback must come from either expert vetted content or logic that references the course material.
+- Debates should include a “Challenge” version with a counterargument.

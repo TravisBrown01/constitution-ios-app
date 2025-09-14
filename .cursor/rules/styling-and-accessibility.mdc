@@ -1,0 +1,12 @@
+---
+description: UI styling, accessibility, theming, fonts, colors
+globs:
+  - "Views/**/*.swift"
+alwaysApply: true
+---
+
+- All text must support Dynamic Type and adapt to user font size settings.
+- Color contrast between text and background must meet WCAG AA standards (minimum contrast ratio).
+- All interactive elements must have accessibility labels and hints.
+- Use named colors in `Theme.swift` rather than hardcoding hex or `Color(...)` inline.
+- Components should reuse shared styles (e.g. `cardStyle()`, `primaryButtonStyle()`).

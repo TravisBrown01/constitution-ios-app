@@ -1,0 +1,12 @@
+---
+description: Enforce project UX structure (navigation tabs, screen types, feature architecture)
+globs:
+  - "**/*.swift"
+alwaysApply: true
+---
+
+- The bottom tab navigator must have exactly 5 tabs: Home, Learn, Explore, Timeline, Profile.
+- For any screen belonging to a “Course/Lesson”, the flow must follow this pattern: intro video → reading with context links → quiz → reflection prompt.
+- The Constitution Explorer must provide collapsible sections: Original Intent; Historical Influences; Key Debates; What This Means Today; Video Commentary.
+- All screens must include a back button or home link for navigation (unless the screen is one of the root tabs).
+- Quotes must be displayed using a shared `QuoteView` component.

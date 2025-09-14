@@ -1,0 +1,12 @@
+---
+description: Rules for lessons and learning content creation
+globs:
+  - "Lessons/**/*.json"
+  - "Lessons/**/*.swift"
+alwaysApply: false
+---
+
+- Lesson JSON must have properties: `title`, `estimatedTime`, `topics`, `videoURL`, `readingText`, `quizQuestions`, `reflectionPrompt`.
+- `quizQuestions` must include at least 3 but no more than 5 questions.
+- Reflection prompt must include a call to action (e.g. “Explain this to a friend”, “Write this down”, “Discuss this…”).
+- Each lesson must reference at least one primary source in the “Why trust this?” section.
