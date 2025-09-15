@@ -314,14 +314,14 @@ struct ConstitutionData {
             title: "Eleventh Amendment",
             text: "The Judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State, or by Citizens or Subjects of any Foreign State.",
             ratifiedDate: "February 7, 1795",
-            category: .modern
+            category: .earlyRepublic
         ),
         Amendment(
             number: 12,
             title: "Twelfth Amendment",
             text: "The Electors shall meet in their respective states and vote by ballot for President and Vice-President, one of whom, at least, shall not be an inhabitant of the same state with themselves; they shall name in their ballots the person voted for as President, and in distinct ballots the person voted for as Vice-President, and they shall make distinct lists of all persons voted for as President, and of all persons voted for as Vice-President, and of the number of votes for each, which lists they shall sign and certify, and transmit sealed to the seat of the government of the United States, directed to the President of the Senate.",
             ratifiedDate: "June 15, 1804",
-            category: .modern
+            category: .earlyRepublic
         ),
         // Civil War Amendments (13-15)
         Amendment(
@@ -445,6 +445,7 @@ struct Amendment: Identifiable, Codable {
     
 enum AmendmentCategory: String, CaseIterable, Codable {
     case billOfRights = "Bill of Rights"
+    case earlyRepublic = "Early Republic Era"
     case civilWar = "Civil War Era"
     case progressive = "Progressive Era"
     case modern = "Modern Era"

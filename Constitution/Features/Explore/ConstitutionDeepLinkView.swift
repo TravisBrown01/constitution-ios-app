@@ -11,9 +11,11 @@ struct ConstitutionDeepLinkView: View {
     let articleNumber: Int?
     let amendmentNumber: Int?
     let sectionNumber: Int?
+    let isPreambleNote: Bool
     
     @State private var contextModalData: ArticleSectionData?
     @State private var amendmentModalData: Amendment?
+    @State private var showingPreambleModal = false
     @Environment(\.presentationMode) var presentationMode
     
     var body: some View {
@@ -27,10 +29,18 @@ struct ConstitutionDeepLinkView: View {
             .sheet(item: $amendmentModalData) { amendment in
                 AmendmentContextView(amendment: amendment)
             }
+            .sheet(isPresented: $showingPreambleModal) {
+                PreambleConstitutionContextView()
+            }
     }
     
     private func navigateToContent() {
-        if let amendmentNumber = amendmentNumber {
+        if isPreambleNote {
+            // Navigate to preamble
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                showingPreambleModal = true
+            }
+        } else if let amendmentNumber = amendmentNumber {
             // Navigate to amendment
             if let amendment = ConstitutionData.amendments.first(where: { $0.number == amendmentNumber }) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -62,11 +72,13 @@ extension ConstitutionDeepLinkView {
         self.articleNumber = note.articleNumber
         self.amendmentNumber = note.amendmentNumber
         self.sectionNumber = note.sectionNumber
+        self.isPreambleNote = note.preambleNote
     }
     
     init(bookmark: Bookmark) {
         self.articleNumber = bookmark.articleNumber
         self.amendmentNumber = bookmark.amendmentNumber
         self.sectionNumber = bookmark.sectionNumber
+        self.isPreambleNote = false // Bookmarks don't support preamble yet
     }
 }

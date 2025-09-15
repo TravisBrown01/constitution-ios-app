@@ -379,7 +379,7 @@ struct ConstitutionContextView: View {
                     
                     // Tab Selection
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: Spacing.sm) {
+                        HStack(spacing: Spacing.md) {
                             ForEach(0..<tabs.count, id: \.self) { index in
                                 Button(action: {
                                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -389,16 +389,17 @@ struct ConstitutionContextView: View {
                                     Text(tabs[index])
                                         .font(.bodyMedium)
                                         .fontWeight(selectedTab == index ? .semibold : .regular)
+                                        .foregroundColor(selectedTab == index ? .white : .constitutionBlue)
                                         .padding(.horizontal, Spacing.lg)
-                                        .padding(.vertical, Spacing.md)
-                                        .background(
-                                            selectedTab == index ? Color.constitutionBlue : Color.clear
+                                        .padding(.vertical, Spacing.sm)
+                                        .background(selectedTab == index ? Color.constitutionBlue : Color.clear)
+                                        .cornerRadius(CornerRadius.large)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: CornerRadius.large)
+                                                .stroke(Color.constitutionBlue, lineWidth: selectedTab == index ? 0 : 1)
                                         )
-                                        .foregroundColor(
-                                            selectedTab == index ? .white : .constitutionBlue
-                                        )
-                                        .cornerRadius(CornerRadius.medium)
                                 }
+                                .buttonStyle(PlainButtonStyle())
                             }
                         }
                         .padding(.horizontal, Spacing.lg)
@@ -553,6 +554,21 @@ struct AmendmentsView: View {
                         AmendmentRowView(amendment: amendment, onTap: {
                             onAmendmentTap(amendment)
                         })
+                    }
+                    
+                    // Early Republic Amendments
+                    if !ConstitutionData.amendments.filter({ $0.category == .earlyRepublic }).isEmpty {
+                        Text("Early Republic Amendments")
+                            .font(.headline)
+                            .foregroundColor(.constitutionBlue)
+                            .padding(.horizontal, Spacing.lg)
+                            .padding(.top, Spacing.lg)
+                        
+                        ForEach(ConstitutionData.amendments.filter { $0.category == .earlyRepublic }) { amendment in
+                            AmendmentRowView(amendment: amendment, onTap: {
+                                onAmendmentTap(amendment)
+                            })
+                        }
                     }
                     
                     // Civil War Amendments
@@ -733,7 +749,7 @@ struct AmendmentContextView: View {
                     
                     // Tab Selection
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: Spacing.sm) {
+                        HStack(spacing: Spacing.md) {
                             ForEach(0..<tabs.count, id: \.self) { index in
                                 Button(action: {
                                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -743,16 +759,17 @@ struct AmendmentContextView: View {
                                     Text(tabs[index])
                                         .font(.bodyMedium)
                                         .fontWeight(selectedTab == index ? .semibold : .regular)
+                                        .foregroundColor(selectedTab == index ? .white : .constitutionBlue)
                                         .padding(.horizontal, Spacing.lg)
-                                        .padding(.vertical, Spacing.md)
-                                        .background(
-                                            selectedTab == index ? Color.constitutionBlue : Color.clear
+                                        .padding(.vertical, Spacing.sm)
+                                        .background(selectedTab == index ? Color.constitutionBlue : Color.clear)
+                                        .cornerRadius(CornerRadius.large)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: CornerRadius.large)
+                                                .stroke(Color.constitutionBlue, lineWidth: selectedTab == index ? 0 : 1)
                                         )
-                                        .foregroundColor(
-                                            selectedTab == index ? .white : .constitutionBlue
-                                        )
-                                        .cornerRadius(CornerRadius.medium)
                                 }
+                                .buttonStyle(PlainButtonStyle())
                             }
                         }
                         .padding(.horizontal, Spacing.lg)
@@ -1548,7 +1565,7 @@ struct PreambleConstitutionContextView: View {
                         case 3: // What This Means Today
                             PreambleWhatThisMeansTodayView()
                         case 4: // My Notes
-                            PreambleNotesView(notesManager: notesManager)
+                            PreambleNotesView(notesManager: notesManager, showingAddNote: $showingAddNote)
                         default:
                             EmptyView()
                         }
@@ -1578,10 +1595,17 @@ struct PreambleConstitutionContextView: View {
             }
         }
         .sheet(isPresented: $showingAddNote) {
-            AddPreambleNoteView(notesManager: notesManager)
+            GenericAddNoteView(
+                title: "Add Note",
+                context: "Preamble",
+                notesManager: notesManager
+            )
         }
         .sheet(isPresented: $showingFullTextReader) {
-            PreambleFullTextReaderView()
+            FullTextReaderView(
+                title: "Preamble",
+                content: ConstitutionData.preamble
+            )
         }
     }
 }
@@ -1707,15 +1731,33 @@ struct PreambleWhatThisMeansTodayView: View {
 
 struct PreambleNotesView: View {
     let notesManager: NotesManager
+    @Binding var showingAddNote: Bool
     
     var preambleNotes: [UserNote] {
         notesManager.notes.filter { $0.preambleNote }
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("My Notes")
-                .sectionHeaderStyle()
+        VStack(alignment: .leading, spacing: Spacing.lg) {
+            HStack {
+                Text("My Notes")
+                    .font(.title3)
+                    .fontWeight(.bold)
+                    .foregroundColor(.constitutionBlue)
+                
+                Spacer()
+                
+                Button(action: {
+                    showingAddNote = true
+                }) {
+                    HStack {
+                        Image(systemName: "plus")
+                        Text("Add Note")
+                    }
+                    .font(.bodyMedium)
+                    .foregroundColor(.constitutionBlue)
+                }
+            }
             
             if preambleNotes.isEmpty {
                 VStack(spacing: Spacing.md) {
@@ -1723,158 +1765,40 @@ struct PreambleNotesView: View {
                         .font(.largeTitle)
                         .foregroundColor(.secondaryText)
                     
-                    Text("No notes yet")
+                    Text("No Notes Yet")
+                        .font(.headline)
+                        .foregroundColor(.primaryText)
+                    
+                    Text("Add your personal notes and insights about the Preamble.")
                         .font(.bodyMedium)
                         .foregroundColor(.secondaryText)
-                    
-                    Text("Tap the + button to add your first note about the Preamble")
-                        .font(.bodySmall)
-                        .foregroundColor(.secondaryText)
                         .multilineTextAlignment(.center)
+                    
+                    Button(action: {
+                        showingAddNote = true
+                    }) {
+                        Text("Add Your First Note")
+                            .font(.bodyMedium)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, Spacing.lg)
+                            .padding(.vertical, Spacing.md)
+                            .background(Color.constitutionBlue)
+                            .cornerRadius(CornerRadius.medium)
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.xl)
             } else {
                 ForEach(preambleNotes) { note in
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        HStack {
-                            Text(note.title)
-                                .font(.bodyMedium)
-                                .fontWeight(.semibold)
-                                .foregroundColor(.constitutionBlue)
-                            
-                            Spacer()
-                            
-                            Text(note.createdDate, style: .date)
-                                .font(.caption)
-                                .foregroundColor(.secondaryText)
-                        }
-                        
-                        Text(note.content)
-                            .font(.bodyMedium)
-                            .foregroundColor(.primaryText)
-                    }
-                    .padding(Spacing.md)
-                    .background(Color.cardBackground)
-                    .cornerRadius(CornerRadius.medium)
+                    NoteRowView(note: note, notesManager: notesManager)
                 }
             }
         }
     }
 }
 
-struct PreambleFullTextReaderView: View {
-    @Environment(\.presentationMode) var presentationMode
-    @AppStorage("fontSize") private var fontSize: Double = 16.0
-    
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
-                    Text("Preamble")
-                        .font(.title)
-                        .fontWeight(.bold)
-                        .foregroundColor(.constitutionBlue)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    
-                    Text(ConstitutionData.preamble)
-                        .constitutionTextStyleDynamic(fontSize: fontSize)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.bottom, Spacing.xl)
-                }
-                .padding(Spacing.xl)
-            }
-            .background(Color.screenBackground)
-            .navigationTitle("Full Text")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Done") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
-            }
-        }
-    }
-}
 
-// MARK: - Add Preamble Note View
-struct AddPreambleNoteView: View {
-    let notesManager: NotesManager
-    @Environment(\.presentationMode) var presentationMode
-    @State private var noteText = ""
-    
-    var body: some View {
-        NavigationView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    Text("Add Note")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                        .foregroundColor(.primaryText)
-                    
-                    Text("Preamble")
-                        .font(.bodyMedium)
-                        .foregroundColor(.secondaryText)
-                }
-                .padding(.horizontal, Spacing.lg)
-                
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("Your Note")
-                        .font(.bodyMedium)
-                        .fontWeight(.medium)
-                        .foregroundColor(.primaryText)
-                    
-                    TextEditor(text: $noteText)
-                        .padding(Spacing.md)
-                        .background(Color.cardBackground)
-                        .cornerRadius(CornerRadius.medium)
-                        .frame(minHeight: 120)
-                }
-                .padding(.horizontal, Spacing.lg)
-                
-                Spacer()
-                
-                Button(action: {
-                    let note = UserNote(
-                        articleNumber: nil,
-                        sectionId: nil,
-                        amendmentNumber: nil,
-                        timelineEventId: nil,
-                        preambleNote: true,
-                        title: "Preamble",
-                        content: noteText,
-                        snippet: String(ConstitutionData.preamble.prefix(100))
-                    )
-                    notesManager.addNote(note)
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    HStack {
-                        Image(systemName: "plus.circle.fill")
-                        Text("Save Note")
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.constitutionBlue)
-                    .foregroundColor(.white)
-                    .cornerRadius(CornerRadius.medium)
-                }
-                .padding(.horizontal, Spacing.lg)
-                .disabled(noteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-            .padding(.vertical, Spacing.lg)
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
-            }
-        }
-    }
-}
 
 #Preview {
     ConstitutionExplorerView()

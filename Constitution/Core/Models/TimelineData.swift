@@ -22,7 +22,7 @@ struct HistoricalEvent: Identifiable, Codable {
     
     enum EventCategory: String, CaseIterable, Codable {
         case founding = "Founding Era"
-        case earlyRepublic = "Early Republic"
+        case earlyRepublic = "Early Republic Era"
         case civilWar = "Civil War Era"
         case progressive = "Progressive Era"
         case modern = "Modern Era"
